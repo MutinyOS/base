@@ -1,0 +1,7 @@
+mutinyos 0.1
+
+live boot is ram only, nothing here survives a reboot.
+mutiny-install /dev/vda   put the tree on a disk
+pkg install <name>        fetch a package over http
+
+the recipes in /var/repo are the docs

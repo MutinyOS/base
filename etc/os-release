@@ -1,0 +1,6 @@
+NAME="MutinyOS"
+ID=mutinyos
+ID_LIKE=linux
+VERSION="0.1"
+PRETTY_NAME="MutinyOS 0.1"
+HOME_URL="https://mutinyos.org"
