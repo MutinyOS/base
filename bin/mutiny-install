@@ -1,7 +1,6 @@
 #!/bin/sh
 # put the live rootfs on a disk
 # usage: mutiny-install /dev/vda
-
 dev="${1:-}"
 [ -n "$dev" ] || { echo "usage: mutiny-install <device>"; exit 1; }
 [ -b "$dev" ] || { echo "not a block device: $dev"; exit 1; }
@@ -17,12 +16,10 @@ mnt=/tmp/mutiny-install
 mkdir -p "$mnt"
 mount -t ext2 "$dev" "$mnt" || exit 1
 
-# the list is by hand on purpose. cp -a / would walk into /proc and /dev
+# by hand, cp -a / would walk into proc and dev
 for d in bin sbin etc root usr var home tmp; do
-	[ -d "/$d" ] && cp -a "/$d" "$mnt/" 2>/dev/null
+	[ -d "/$d" ] && cp -R -p "/$d" "$mnt/" 2>/dev/null
 done
-
-# the kernel wants these to exist even if nothing is in them
 mkdir -p "$mnt/proc" "$mnt/sys" "$mnt/dev"
 
 sync
