@@ -7,4 +7,12 @@ mkdir -p /dev/pts /tmp /run
 mount -t tmpfs tmpfs /tmp 2>/dev/null
 ip link set lo up 2>/dev/null
 hostname "$(cat /etc/hostname 2>/dev/null)"
+
+# init passes these on to the shell it respawns
+PATH=/bin:/sbin:/usr/bin:/usr/sbin
+MUTINY_REPO=/var/repo
+MUTINY_ROOT=/
+MUTINY_BUILD=/tmp/mutiny-build
+export PATH MUTINY_REPO MUTINY_ROOT MUTINY_BUILD
+
 cat /etc/issue 2>/dev/null
