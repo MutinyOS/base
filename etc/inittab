@@ -1,5 +1,5 @@
 # no getty and no users, straight to a shell
 ::sysinit:/etc/rc.init
-::respawn:-/bin/sh
+::respawn:-/bin/sh -l
 ::ctrlaltdel:/sbin/reboot
 ::shutdown:/etc/rc.shutdown
