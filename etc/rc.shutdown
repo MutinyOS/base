@@ -1,18 +1,10 @@
 #!/bin/sh
 # put the system down
-
-# get the writes out before anything goes away
 sync
-
-# reverse of the order rc.init mounted them
-# no /etc/mtab in this tree, umount -a would do nothing at all
+# no /etc/mtab here, umount -a would do nothing
 umount /tmp 2>/dev/null
 umount /dev 2>/dev/null
 umount /sys 2>/dev/null
 umount /proc 2>/dev/null
-
-# installed root goes read only, so the disk is clean
 mount -o remount,ro / 2>/dev/null
-
-# last flush, then init halts
 sync
