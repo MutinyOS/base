@@ -15,4 +15,9 @@ MUTINY_ROOT=/
 MUTINY_BUILD=/tmp/mutiny-build
 export PATH MUTINY_REPO MUTINY_ROOT MUTINY_BUILD
 
-cat /etc/issue 2>/dev/null
+# the console we are on, for the banner. stdin is not a tty here, so read
+# the console device directly
+TTY=$(tty </dev/console 2>/dev/null) || TTY=
+export TTY
+
+/etc/issue 2>/dev/null
