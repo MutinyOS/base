@@ -1,0 +1,49 @@
+#!/bin/sh
+# the mutinyos banner. prints tux and the welcome line.
+
+esc=$(printf '\033')
+
+if [ -n "${NO_COLOR:-}" ]; then
+	r=
+	w=
+	y=
+	d=
+	z=
+else
+	r="${esc}[1;31m"
+	w="${esc}[1;37m"
+	y="${esc}[1;33m"
+	d="${esc}[2;37m"
+	z="${esc}[0m"
+fi
+
+cat <<'EOF' | sed \
+	-e "s/@R@/$r/g" \
+	-e "s/@W@/$w/g" \
+	-e "s/@Y@/$y/g" \
+	-e "s/@D@/$d/g" \
+	-e "s/@Z@/$z/g"
+
+                              @W@██@R@▄▄@Z@
+                              @W@██@R@████▄▄@Z@
+                              @W@██@R@▀▀▀▀@Z@
+                              @W@██@Z@
+          @W@████████████████████████████         .--.@Z@
+          @W@████████████████████████████        |o_o |@Z@
+          @W@██████    ████████    ██████        |@Y@:_/@W@ |@Z@
+          @W@██████    ████████    ██████       //   \ @
+          @W@██████    ████████    ██████      (|     | )@Z@
+          @W@██████    ████████    ██████     /'\_   _/`\@Z@
+@W@============================================@Y@\___)=(___/@W@====@Z@
+@D@~                                                         ~@Z@
+@D@~@Z@                   @W@Welcome to Mutiny@R@OS@Z@                   @D@~@Z@
+@D@~                                                         ~@Z@
+@W@===========================================================@Z@
+
+EOF
+
+echo
+echo "  TTY: $(basename "${TTY:-unknown}")"
+echo "  Time: $(date)"
+echo "  Kernel version: $(uname -r 2>/dev/null || echo unknown)"
+echo

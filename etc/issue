@@ -1,2 +1,5 @@
-mutinyos 0.1
-
+#!/bin/sh
+# the banner, then the version line
+dir=$(cd "$(dirname "$0")" && pwd)
+"$dir/mutiny-banner" 2>/dev/null || true
+echo "mutinyos 0.1"
