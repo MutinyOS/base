@@ -10,17 +10,18 @@ Twelve files, 2719 bytes in total.
 
 | file                | bytes | what it does                                              |
 | ------------------- | ----- | --------------------------------------------------------- |
-| `make`              | 357   | copies `etc/` and `bin/` into `$MUTINY_ROOT`              |
-| `bin/mutiny-install`| 675   | puts the live rootfs onto a whole block device            |
+| `make`              | 425   | copies `etc/` and `bin/` into `$MUTINY_ROOT`              |
+| `bin/mutiny-install`| 1030  | puts the live rootfs onto a whole block device            |
 | `etc/os-release`    | 115   | the distro identity, six `KEY=value` lines                |
 | `etc/hostname`      | 9     | one word, `mutinyos`, read by `rc.init`                   |
-| `etc/issue`         | 14    | the banner `rc.init` prints at boot                       |
+| `etc/issue`         | 142   | calls the banner and prints the version line              |
+| `etc/mutiny-banner` | 1700  | tux in ascii art, plus tty, time and kernel version       |
 | `etc/motd`          | 209   | seven lines on what to do next                            |
 | `etc/passwd`        | 71    | `root` and `nobody`, no other users                       |
 | `etc/group`         | 26    | the two matching groups                                   |
 | `etc/fstab`         | 359   | four pseudo filesystems, no root entry                    |
 | `etc/inittab`       | 144   | four entries for busybox init                             |
-| `etc/rc.init`       | 519   | runs once at boot and brings the system up                |
+| `etc/rc.init`       | 676   | runs once at boot and brings the system up                |
 | `etc/rc.shutdown`   | 221   | runs at shutdown and puts it down                         |
 
 `.gitignore` is the only other file in the repo and it holds editor leftovers.
@@ -76,7 +77,7 @@ Without that the login shell would look for `/.profile` and find nothing.
 
 ### rc.init
 
-18 lines, in this order:
+21 lines, in this order:
 
 1. mount proc, sysfs and devtmpfs
 2. create `/dev/pts`, `/tmp` and `/run`
@@ -84,11 +85,25 @@ Without that the login shell would look for `/.profile` and find nothing.
 4. bring up loopback with `ip link set lo up`
 5. set the hostname from `/etc/hostname`
 6. export `PATH` and the three `MUTINY_*` variables
-7. print `/etc/issue`
+7. work out `TTY` from `/dev/console`
+8. run `/etc/issue`
 
 The exports in `rc.init` die with the script. The shell that init respawns
 later takes its environment from `/root/.profile`, which is why that file
 exists.
+
+`TTY` comes from `tty </dev/console` and not from a plain `tty`, because stdin
+is not a terminal at that point in the boot. The banner prints it.
+
+### the banner
+
+`etc/mutiny-banner` draws tux in ascii art with `sed` doing the colour
+substitution, and then prints the tty, the time and the kernel version. The
+colours are dropped when `NO_COLOR` is set in the environment.
+
+`etc/issue` calls the banner and then prints `mutinyos 0.1`. It works out the
+banner's path from its own directory, so the tree can be run from anywhere and
+not only from `/`.
 
 ### rc.shutdown
 
@@ -116,6 +131,11 @@ After that it makes one ext2 filesystem on the device, mounts it at
 bin sbin etc root usr var home tmp
 ```
 
+It then copies any file sitting at the top of the live root, skipping the
+directories above plus `/init`, `/mnt`, `/run`, `/media`, `/opt` and
+`/lost+found`. Without that second pass a file made in `/` was lost when the
+disk was booted.
+
 The list is explicit on purpose. A blind `cp -R /` would walk into `/proc` and
 `/dev`, which are not files. `/proc`, `/sys` and `/dev` are created empty on
 the target instead. It ends with `sync`, `umount`, and
@@ -124,10 +144,18 @@ the target instead. It ends with `sync`, `umount`, and
 That device is then booted with `root=/dev/vda rw` and no initrd. This is how
 persistence works in MutinyOS: no overlayfs, no union mount, one install step.
 
+One thing worth being clear about, because it is easy to get wrong. The
+installer copies the live rootfs onto the disk, so anything made in the live
+system before installing is carried onto the disk. Anything made in the live
+system after installing is not, since the live rootfs is a tmpfs and the
+installer already copied it. Once the disk is booted, its root is a real ext2
+filesystem and writes to it persist.
+
 ## shell
 
 Every script here is POSIX sh and runs under dash, which is `/bin/sh` in the
-image. All four pass `dash -n`.
+image. All six scripts pass `dash -n`: `make`, `bin/mutiny-install`,
+`etc/rc.init`, `etc/rc.shutdown`, `etc/issue` and `etc/mutiny-banner`.
 
 Nothing in the image prints `/etc/motd` on its own, since there is no getty
 and no login program. The file is there for one to read.
