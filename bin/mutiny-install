@@ -20,6 +20,16 @@ mount -t ext2 "$dev" "$mnt" || exit 1
 for d in bin sbin etc root usr var home tmp; do
 	[ -d "/$d" ] && cp -R -p "/$d" "$mnt/" 2>/dev/null
 done
+
+# files sitting at the top of the live root. without these a file the user
+# made in / is lost when the disk is booted.
+for f in /*; do
+	case "$f" in
+	/bin | /sbin | /etc | /root | /usr | /var | /home | /tmp | /proc | /sys | /dev | /init | /mnt | /run | /media | /opt | /lost+found) continue ;;
+	esac
+	[ -f "$f" ] && cp -p "$f" "$mnt/" 2>/dev/null
+done
+
 mkdir -p "$mnt/proc" "$mnt/sys" "$mnt/dev"
 
 sync
